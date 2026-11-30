@@ -49,7 +49,7 @@ export default function ListingUpgradeModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="tk-surface bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           {/* Header */}
@@ -92,30 +92,30 @@ export default function ListingUpgradeModal({
 
               <ul className="space-y-3 mb-6">
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Admin verification required</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">8-10 professional photos</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Verified badge on listing</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Higher trust from tenants</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">6 months validity</span>
                 </li>
               </ul>
 
               <button
                 onClick={() => handleUpgrade('verified_listing')}
-                className="w-full py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium transition-colors"
+                className="w-full py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 font-medium transition-colors"
                 disabled={currentListingType === 'verified' || currentListingType === 'premium_verified'}
               >
                 {currentListingType === 'basic' ? 'Upgrade listing' : 'Current Plan'}
@@ -123,8 +123,8 @@ export default function ListingUpgradeModal({
             </div>
 
             {/* Premium Verified Listing */}
-            <div className="border-2 border-emerald-500 rounded-lg p-6 relative bg-gradient-to-br from-emerald-50 to-amber-50">
-              <div className="absolute -top-3 right-4 px-3 py-1 bg-gradient-to-r from-emerald-600 to-amber-600 text-white text-sm font-bold rounded-full">
+            <div className="border-2 border-emerald-500 rounded-lg p-6 relative bg-emerald-50">
+              <div className="absolute -top-3 right-4 px-3 py-1 bg-emerald-800 text-white text-sm font-bold rounded-full">
                 BEST VALUE
               </div>
               
@@ -141,34 +141,34 @@ export default function ListingUpgradeModal({
 
               <ul className="space-y-3 mb-6">
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700"><strong>Everything in Verified</strong> +</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Star className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                  <Star className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                   <span className="text-gray-700"><strong>Featured for 30 days</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Priority listing for 90 days</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Premium badge</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Top search results</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="text-gray-700">Maximum visibility</span>
                 </li>
               </ul>
 
               <button
                 onClick={() => handleUpgrade('premium_verified_listing')}
-                className="w-full py-3 bg-gradient-to-r from-emerald-600 to-amber-600 text-white rounded-lg hover:from-emerald-700 hover:to-amber-700 font-medium transition-colors"
+                className="w-full py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 font-medium transition-colors"
                 disabled={currentListingType === 'premium_verified'}
               >
                 {currentListingType === 'premium_verified' ? 'Current Plan' : 'Get Premium'}

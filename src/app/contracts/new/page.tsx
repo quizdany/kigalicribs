@@ -207,7 +207,7 @@ function NewContractContent() {
               {step === 'preview' && (
                 <button 
                   onClick={() => setStep('sign')} 
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800"
+                  className="flex items-center gap-2 px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900"
                 >
                   <Signature className="h-4 w-4" />
                   Sign agreement
@@ -219,7 +219,7 @@ function NewContractContent() {
                     <Printer className="h-4 w-4" />
                     Print
                   </button>
-                  <button onClick={handleDownload} className="tk-button flex items-center gap-2 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800">
+                  <button onClick={handleDownload} className="tk-button flex items-center gap-2 px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900">
                     <DownloadSimple className="h-4 w-4" />
                     Download PDF
                   </button>
@@ -569,7 +569,7 @@ function NewContractContent() {
                         }
                       }}
                       disabled={!signatures.landlord.trim()}
-                      className="w-full px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="w-full px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       <CheckCircle className="h-4 w-4" />
                       {language === 'english' ? 'Confirm Signature' : 'Emeza Umukono'}
@@ -624,7 +624,7 @@ function NewContractContent() {
                         }
                       }}
                       disabled={!signatures.tenant.trim()}
-                      className="w-full px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="w-full px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       <CheckCircle className="h-4 w-4" />
                       {language === 'english' ? 'Confirm Signature' : 'Emeza Umukono'}
@@ -697,7 +697,7 @@ function NewContractContent() {
                 <button onClick={() => setStep('form')} className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
                   {language === 'english' ? 'Edit Agreement' : 'Hindura Amasezerano'}
                 </button>
-                <button onClick={() => setStep('sign')} className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-800 flex items-center gap-2">
+                <button onClick={() => setStep('sign')} className="px-6 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 flex items-center gap-2">
                   <Signature className="h-5 w-5" />
                   {language === 'english' ? 'Sign agreement' : 'Shyira Umukono'}
                 </button>
@@ -722,11 +722,11 @@ function NewContractContent() {
                 {/* Show Print/Download only when both have signed */}
                 {signatures.landlordSigned && signatures.tenantSigned && (
                   <>
-                    <button onClick={handlePrint} className="tk-button px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-800 flex items-center gap-2">
+                    <button onClick={handlePrint} className="tk-button px-6 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 flex items-center gap-2">
                       <Printer className="h-5 w-5" />
                       {language === 'english' ? 'Print Agreement' : 'Icapira Amasezerano'}
                     </button>
-                    <button onClick={handleDownload} className="tk-button px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-800 flex items-center gap-2">
+                    <button onClick={handleDownload} className="tk-button px-6 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 flex items-center gap-2">
                       <DownloadSimple className="h-5 w-5" />
                       {language === 'english' ? 'Download PDF' : 'Pakurura PDF'}
                     </button>
@@ -744,7 +744,7 @@ function NewContractContent() {
     <div className="tk-page min-h-[60vh] bg-gray-50">
       {/* Share Modal */}
       {showShareModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="tk-surface bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">
@@ -1087,7 +1087,7 @@ function NewContractContent() {
             </Link>
             <button
               onClick={handleGenerateLease}
-              className="tk-button px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-800 flex items-center gap-2 font-semibold"
+              className="tk-button px-6 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 flex items-center gap-2 font-semibold"
             >
               <FileText className="h-5 w-5" />
               Generate Lease Agreement

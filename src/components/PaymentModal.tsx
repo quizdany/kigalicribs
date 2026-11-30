@@ -61,8 +61,6 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
 
       const token = session.access_token
 
-      console.log('Initiating payment:', { phoneNumber, purpose, provider })
-
       const response = await fetch('/api/payments/initiate', {
         method: 'POST',
         headers: {
@@ -77,23 +75,14 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
         })
       })
 
-      console.log('Raw response status:', response.status, response.statusText)
-
       let data: any = {}
       try {
         data = await response.json()
       } catch (parseError: any) {
-        console.log('Failed to parse response as JSON:', parseError.message)
         setStatus('failed')
         setMessage('Server response error. Please try again.')
         return
       }
-
-      console.log('Payment response:', { 
-        status: response.status, 
-        statusText: response.statusText,
-        data 
-      })
 
       if (response.ok && data.success) {
         setTransactionId(data.payment.transactionId)
@@ -104,24 +93,12 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
         const errorMessage = data.error || data.message || `HTTP ${response.status}: ${response.statusText}`
         setMessage(errorMessage)
         // Log to console but don't use console.error to avoid error overlay
-        console.log('[Payment Failed]', {
-          httpStatus: response.status,
-          httpStatusText: response.statusText,
-          responseData: data,
-          errorMessage
-        })
       }
     } catch (error: any) {
       setStatus('failed')
       const errorMessage = error.message || 'An unexpected error occurred'
       setMessage(errorMessage)
       // Log to console but don't use console.error
-      console.log('[Payment Error]', {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
-        errorObject: error
-      })
     } finally {
       setLoading(false)
     }
@@ -147,10 +124,6 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
       )
 
       const data = await response.json()
-      console.log('Payment status check response:', {
-        status: response.status,
-        data
-      })
 
       if (response.ok && data.success) {
         if (data.payment.status === 'completed') {
@@ -167,17 +140,8 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
           setMessage('Payment failed. Please try again.')
         }
       } else {
-        console.log('[Payment Status Check Failed]', {
-          httpStatus: response.status,
-          responseData: data
-        })
       }
     } catch (error: any) {
-      console.log('[Status Check Error]', {
-        name: error.name,
-        message: error.message,
-        errorObject: error
-      })
     }
   }
 
@@ -208,7 +172,7 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="tk-surface bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="p-6">
           {/* Header */}
@@ -224,7 +188,7 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
           </div>
 
           {/* Payment Details */}
-          <div className="mb-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-xl">
+          <div className="mb-6 p-6 bg-gray-50 border border-gray-200 rounded-xl">
             <p className="text-xs font-medium text-gray-500  tracking-wide mb-1">Payment For</p>
             <p className="font-bold text-gray-900 text-lg mb-1">{getPurposeTitle()}</p>
             <p className="text-sm text-gray-600 mb-4">{getPurposeDescription()}</p>
@@ -336,7 +300,7 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
                 <button
                   type="submit"
                   disabled={loading || !phoneNumber}
-                  className="tk-button px-6 py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl hover:from-amber-600 hover:to-amber-700 font-semibold transition-all disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center shadow-lg shadow-amber-500/30"
+                  className="tk-button px-6 py-4 bg-amber-500 text-white rounded-xl hover:bg-amber-600 font-semibold transition-all disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center shadow-lg shadow-amber-500/30"
                 >
                   {loading ? (
                     <>
@@ -390,7 +354,7 @@ export default function PaymentModal({ isOpen, onClose, purpose, propertyId, onS
               <p className="text-sm text-gray-600 mb-6 max-w-xs mx-auto">{message}</p>
               <button
                 onClick={() => setStatus('idle')}
-                className="px-8 py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl hover:from-amber-600 hover:to-amber-700 font-semibold transition-all shadow-lg shadow-amber-500/30"
+                className="px-8 py-3 bg-amber-500 text-white rounded-xl hover:bg-amber-600 font-semibold transition-all shadow-lg shadow-amber-500/30"
               >
                 Try Again
               </button>

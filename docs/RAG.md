@@ -21,7 +21,7 @@ flowchart LR
 - **Source text** – `src/lib/knowledge/sources.ts`. The /help, /terms and /privacy pages read from the same file.
 - **Chunking** – one chunk per section, prefixed with its titles. Long sections are split by sentence (700 chars, 1-sentence overlap).
 - **Ingestion** – `npm run knowledge:ingest`. Uses a content hash so only changed chunks get re-embedded.
-- **Storage** – `supabase-knowledge-rag.sql`: `knowledge_chunks` table, HNSW index, `match_knowledge()` with a 0.3 similarity floor. Server-only access.
+- **Storage** – `supabase/supabase-knowledge-rag.sql`: `knowledge_chunks` table, HNSW index, `match_knowledge()` with a 0.3 similarity floor. Server-only access.
 - **Retrieval** – pgvector + BM25, merged with reciprocal rank fusion. Falls back to BM25 if pgvector fails.
 - **Answering** – `src/app/api/agents/chat/route.ts`. Retrieved text is treated as data, not instructions.
 

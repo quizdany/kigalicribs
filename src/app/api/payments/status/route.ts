@@ -134,7 +134,6 @@ async function handleCompletedPayment(payment: any, supabase: any) {
           is_active: true,
           payment_id: payment.id
         })
-        console.log(`Unlimited contact access granted to user ${user_id}`)
         break
 
       case 'verified_listing':
@@ -162,7 +161,6 @@ async function handleCompletedPayment(payment: any, supabase: any) {
           })
           .eq('id', property_id)
 
-        console.log(`Verification request created for property ${property_id}`)
         break
 
       case 'listing_refresh':
@@ -186,7 +184,6 @@ async function handleCompletedPayment(payment: any, supabase: any) {
           })
           .eq('id', property_id)
 
-        console.log(`Property ${property_id} refreshed`)
         break
 
       case 'listing_extension':
@@ -216,7 +213,6 @@ async function handleCompletedPayment(payment: any, supabase: any) {
           })
           .eq('id', property_id)
 
-        console.log(`Property ${property_id} validity extended to ${newExpiry.toISOString()}`)
         break
 
       case 'contact_unlock':
@@ -232,10 +228,8 @@ async function handleCompletedPayment(payment: any, supabase: any) {
         break
 
       default:
-        console.log(`Unknown payment purpose: ${purpose}`)
     }
 
-    console.log(`Payment ${payment.id} completed successfully for user ${user_id}`)
   } catch (error) {
     console.error('Error handling completed payment:', error)
   }

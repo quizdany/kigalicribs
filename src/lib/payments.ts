@@ -107,7 +107,6 @@ async function getAirtelAccessToken(): Promise<string> {
  */
 async function initiateMoMoPayment(request: PaymentRequest): Promise<PaymentResponse> {
   try {
-    console.log('Getting MoMo access token...')
     const accessToken = await getMoMoAccessToken()
     const referenceId = generateReferenceId() // UUID v4 for MTN MoMo
     const transactionId = generateTransactionId() // Readable ID for our records
@@ -128,11 +127,6 @@ async function initiateMoMoPayment(request: PaymentRequest): Promise<PaymentResp
       payeeNote: `TuraKGL - ${request.purpose}`
     }
 
-    console.log('MoMo payment payload:', JSON.stringify(paymentPayload, null, 2))
-    console.log('MoMo X-Reference-Id (UUID):', referenceId)
-    console.log('MoMo Currency (sandbox uses EUR):', currency)
-    console.log('MoMo API URL:', `${MOMO_CONFIG.baseUrl}/collection/v1_0/requesttopay`)
-    console.log('MoMo environment:', MOMO_CONFIG.environment)
     
     const response = await axios.post(
       `${MOMO_CONFIG.baseUrl}/collection/v1_0/requesttopay`,
@@ -148,7 +142,6 @@ async function initiateMoMoPayment(request: PaymentRequest): Promise<PaymentResp
       }
     )
 
-    console.log('MoMo response:', response.status, response.data)
 
     return {
       success: true,
@@ -330,12 +323,6 @@ function shouldUseMockMode(): boolean {
     (AIRTEL_CONFIG.clientId && AIRTEL_CONFIG.clientSecret)
   )
   
-  console.log('Payment mode check:', {
-    mockModeEnabled,
-    hasRequiredEnvVars,
-    momoConfigured: !!(MOMO_CONFIG.subscriptionKey && MOMO_CONFIG.apiUser && MOMO_CONFIG.apiKey),
-    airtelConfigured: !!(AIRTEL_CONFIG.clientId && AIRTEL_CONFIG.clientSecret)
-  })
   
   return mockModeEnabled || !hasRequiredEnvVars
 }
@@ -346,7 +333,6 @@ function shouldUseMockMode(): boolean {
 export async function initiatePayment(request: PaymentRequest): Promise<PaymentResponse> {
   // Check if we should use mock mode
   if (shouldUseMockMode()) {
-    console.log('Using mock payment mode - check environment variables or set PAYMENT_MOCK_MODE=false')
     return await initiateMockPayment(request)
   }
   
@@ -392,7 +378,6 @@ export async function checkPaymentStatus(
 ): Promise<PaymentStatus> {
   // Check if we should use mock mode
   if (shouldUseMockMode()) {
-    console.log('Using mock payment status check')
     return await checkMockPaymentStatus(transactionId)
   }
   

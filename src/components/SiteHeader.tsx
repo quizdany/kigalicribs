@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase'
 
 const links = [
   { href: '/properties', label: 'Find a home' },
+  { href: '/saved', label: 'Saved' },
   { href: '/properties/new', label: 'List a property' },
   { href: '/assistant', label: 'Assistant' },
   { href: '/help', label: 'Help' },

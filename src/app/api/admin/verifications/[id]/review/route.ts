@@ -106,7 +106,6 @@ export async function POST(
         }, { status: 500 })
       }
 
-      console.log('Creating service role client...')
       const supabaseServiceRole = createClient<Database>(
         supabaseUrl,
         serviceRoleKey,
@@ -141,8 +140,6 @@ export async function POST(
         updates.featured = true
       }
 
-      console.log('Attempting to update property:', verification.property_id)
-      console.log('Update values:', JSON.stringify(updates, null, 2))
 
       const { data: updatedProperty, error: propertyError } = await supabaseServiceRole
         .from('properties')
@@ -172,12 +169,6 @@ export async function POST(
         }, { status: 500 })
       }
 
-      console.log('Property updated successfully:', {
-        id: updatedProperty.id,
-        listing_type: updatedProperty.listing_type,
-        verification_status: updatedProperty.verification_status,
-        verified_at: updatedProperty.verified_at
-      })
     } else {
       // If rejected, revert property to basic
       const { error: propertyError } = await supabase

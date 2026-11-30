@@ -1,34 +1,32 @@
 import Link from 'next/link'
 
-const whatsapp = 'https://wa.me/250781448848?text=Hello%20TuraKGL%2C%20I%20need%20help%20with...'
-
 // Three columns with the same number of rows each.
 const columns = [
   {
     title: 'Renters',
     links: [
       { href: '/properties', label: 'Find a home' },
+      { href: '/saved', label: 'Saved homes' },
       { href: '/assistant', label: 'Rental assistant' },
       { href: '/requests', label: 'My requests' },
-      { href: '/contracts/new', label: 'Lease agreement' },
     ],
   },
   {
     title: 'Property owners',
     links: [
       { href: '/properties/new', label: 'List a property' },
-      { href: '/owners/start', label: 'Listing checklist' },
       { href: '/owners/properties', label: 'My properties' },
-      { href: '/owners/inquiries', label: 'Owner inbox' },
+      { href: '/owners/inquiries', label: 'Viewing requests' },
+      { href: '/contracts/new', label: 'Lease agreement' },
     ],
   },
   {
-    title: 'Help',
+    title: 'TuraKGL',
     links: [
       { href: '/help', label: 'How it works' },
-      { href: '/assistant#request', label: 'Request support' },
-      { href: whatsapp, label: 'Chat on WhatsApp' },
-      { label: 'Kigali, Rwanda' },
+      { href: '/support', label: 'Contact support' },
+      { href: '/privacy', label: 'Privacy policy' },
+      { href: '/terms', label: 'Terms of use' },
     ],
   },
 ]
@@ -44,9 +42,7 @@ export default function SiteFooter() {
               <ul className="space-y-3 text-sm text-white/60">
                 {c.links.map((l) => (
                   <li key={l.label}>
-                    {!l.href ? (
-                      l.label
-                    ) : l.href.startsWith('http') ? (
+                    {l.href.startsWith('http') ? (
                       <a href={l.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">{l.label}</a>
                     ) : (
                       <Link href={l.href} className="transition-colors hover:text-white">{l.label}</Link>
@@ -57,13 +53,7 @@ export default function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-col items-center gap-3 border-t border-white/10 pt-6 text-sm text-white/60 sm:flex-row sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} TuraKGL. All rights reserved.</p>
-          <p className="flex gap-6">
-            <Link href="/privacy" className="transition-colors hover:text-white">Privacy policy</Link>
-            <Link href="/terms" className="transition-colors hover:text-white">Terms of use</Link>
-          </p>
-        </div>
+        <p className="mt-12 border-t border-white/10 pt-6 text-center text-sm text-white/60">&copy; {new Date().getFullYear()} TuraKGL · Kigali, Rwanda</p>
       </div>
     </footer>
   )

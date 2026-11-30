@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Server-only access to agent_requests / agent_limits (see supabase-agent-requests.sql).
+// Server-only access to agent_requests / agent_limits (see supabase/supabase-agent-requests.sql).
 // Callers must authenticate the user and check ownership before using it.
 export function serviceClient() {
  const key=process.env.SUPABASE_SERVICE_ROLE_KEY;

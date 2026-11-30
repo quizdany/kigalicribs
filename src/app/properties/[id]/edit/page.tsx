@@ -325,9 +325,9 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
         
         {/* Upgrade Banner for Basic Listings */}
         {property?.listing_type === 'basic' && property?.verification_status !== 'pending' && (
-          <div className="mb-6 bg-gradient-to-r from-emerald-50 to-emerald-50 border border-emerald-200 rounded-lg p-6">
+          <div className="mb-6 bg-emerald-50 border border-emerald-200 rounded-lg p-6">
             <div className="flex items-start">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <SealCheck className="h-8 w-8 text-emerald-600" />
               </div>
               <div className="ml-4 flex-1">
@@ -339,7 +339,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
                 </p>
                 <button
                   onClick={() => setShowUpgradeModal(true)}
-                  className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-600 text-white rounded-lg hover:from-emerald-700 hover:to-emerald-700 font-medium transition-all shadow-sm text-sm"
+                  className="px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 font-medium transition-all shadow-sm text-sm"
                 >
                   Upgrade listing - From 30,000 RWF
                 </button>
@@ -653,13 +653,13 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
                       <button
                         type="button"
                         onClick={() => removeExistingImage(idx)}
-                        className="absolute top-1 right-1 p-2 bg-emerald-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                        className="absolute top-1 right-1 p-2 bg-emerald-800 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
                         title="Remove image"
                       >
                         <X className="h-3 w-3" />
                       </button>
                       {idx === 0 && (
-                        <div className="absolute bottom-1 left-1 px-2 py-0.5 bg-emerald-600 text-white text-xs rounded">
+                        <div className="absolute bottom-1 left-1 px-2 py-0.5 bg-emerald-800 text-white text-xs rounded">
                           Main
                         </div>
                       )}
@@ -684,12 +684,12 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
                       <button
                         type="button"
                         onClick={() => removeNewImage(idx)}
-                        className="absolute top-1 right-1 p-2 bg-emerald-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                        className="absolute top-1 right-1 p-2 bg-emerald-800 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
                         title="Remove image"
                       >
                         <X className="h-3 w-3" />
                       </button>
-                      <div className="absolute bottom-1 left-1 px-2 py-0.5 bg-emerald-600 text-white text-xs rounded">
+                      <div className="absolute bottom-1 left-1 px-2 py-0.5 bg-emerald-800 text-white text-xs rounded">
                         New
                       </div>
                     </div>
@@ -732,7 +732,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
             <button
               type="submit"
               disabled={saving}
-              className="tk-button flex-1 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center"
+              className="tk-button flex-1 px-6 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 font-medium transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {saving ? (
                 <>

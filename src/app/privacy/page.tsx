@@ -19,7 +19,7 @@ export default function Privacy() {
             </section>
           ))}
         </div>
-        <p className="mt-12 text-sm text-gray-600">Questions about this policy? <Link href="/assistant#request" className="font-semibold text-emerald-800 underline underline-offset-4">Send a support request</Link>.</p>
+        <p className="mt-12 text-sm text-gray-600">Questions about this policy? <Link href="/support" className="font-semibold text-emerald-800 underline underline-offset-4">Send a support request</Link>.</p>
       </article>
     </main>
   )

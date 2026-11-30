@@ -66,7 +66,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
       
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
-        setError('Please login to continue')
+        setError('Please sign in to continue')
         return
       }
 
@@ -105,7 +105,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
       
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
-        setError('Please login to continue')
+        setError('Please sign in to continue')
         return
       }
 
@@ -151,11 +151,11 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
   if (!isAuthenticated) {
     return (
       <a
-        href="/auth"
-        className="tk-button w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+        href={`/auth?next=${encodeURIComponent(`/properties/${propertyId}`)}`}
+        className="tk-button w-full inline-flex items-center justify-center gap-2 bg-emerald-800 text-white hover:bg-emerald-900"
       >
         <Lock className="h-5 w-5" />
-        Login to View Contact
+        Sign in to see contact details
       </a>
     )
   }
@@ -175,7 +175,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
         <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
           <div className="flex items-center gap-2 text-emerald-700 font-semibold mb-3">
             <LockOpen className="h-5 w-5" />
-            Contact Information
+            Owner contact
           </div>
           {contactInfo.owner_email && (
             <div className="flex items-center gap-2 text-gray-700 mb-2">
@@ -206,7 +206,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
               `Link: ${window.location.href}`
             )}`}
             target="_blank"
-            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 transition-colors"
           >
             <ChatCircle className="h-5 w-5" />
             Chat on WhatsApp
@@ -223,7 +223,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
         {unlockStatus && !unlockStatus.hasUnlimitedAccess && (
           <div className="text-sm text-gray-600 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
             <div className="flex items-center justify-between">
-              <span>Free unlocks remaining:</span>
+              <span>Free contacts left</span>
               <span className="font-bold text-emerald-600">
                 {unlockStatus.remainingFreeUnlocks} of {unlockStatus.freeUnlocksLimit}
               </span>
@@ -232,7 +232,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
         )}
 
         {unlockStatus?.hasUnlimitedAccess && (
-          <div className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-3 flex items-center gap-2">
+          <div className="text-sm text-emerald-800 bg-emerald-50 rounded-lg p-3 flex items-center gap-2">
             <LockOpen className="h-4 w-4" />
             <span className="font-semibold">You have unlimited access</span>
           </div>
@@ -240,7 +240,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
 
         {/* Error Message */}
         {error && (
-          <div className="text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-center gap-2">
+          <div role="alert" className="text-sm text-rose-700 bg-rose-50 rounded-lg p-3 flex items-center gap-2">
             <WarningCircle className="h-4 w-4" />
             {error}
           </div>
@@ -280,7 +280,7 @@ export default function ContactUnlockButton({ propertyId, propertyTitle, propert
             ) : (
               <>
                 <ChatCircle className="h-4 w-4" />
-                <span className="hidden sm:inline">WhatsApp Owner</span>
+                <span className="hidden sm:inline">WhatsApp owner</span>
                 <span className="sm:hidden">WhatsApp</span>
               </>
             )}

@@ -238,11 +238,9 @@ export const supabase = createClient<Database>(
 if (typeof window !== 'undefined') {
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'TOKEN_REFRESHED') {
-      console.log('Token refreshed successfully')
     }
     
     if (event === 'SIGNED_OUT') {
-      console.log('User signed out, clearing session')
     }
     
     // Handle token refresh errors - if no session after refresh attempt

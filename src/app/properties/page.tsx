@@ -1,15 +1,154 @@
-'use client';
-import {useEffect,useState} from 'react';
-import Link from 'next/link';
-import PropertyBadges from '@/components/PropertyBadges';
-const empty={location:'',maxPrice:'',bedrooms:'',propertyType:'all',sort:'newest'};
-// Keep the existing browser key so renters retain their saved shortlist after the rebrand.
-const favouriteKey='turaneza-shortlist-v1';
-export default function PropertiesList(){
- const [filters,setFilters]=useState(empty),[properties,setProperties]=useState<any[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[page,setPage]=useState(1),[total,setTotal]=useState(0),[hasMore,setHasMore]=useState(false),[saved,setSaved]=useState<string[]>([]),[savedOnly,setSavedOnly]=useState(false),[notice,setNotice]=useState('');
- async function load(f=filters,p=1,onlySaved=savedOnly,ids=saved){setLoading(true);setError('');try{if(onlySaved&&!ids.length){setProperties([]);setTotal(0);setHasMore(false);setPage(1);return;}const params=new URLSearchParams();Object.entries(f).forEach(([k,v])=>{if(v)params.set(k,v);});params.set('page',String(p));params.set('perPage','12');if(onlySaved)params.set('ids',ids.join(','));const r=await fetch(`/api/properties?${params}`,{cache:'no-store'});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Unable to load homes');setProperties(d.data);setTotal(d.pagination.total);setHasMore(d.pagination.hasMore);setPage(p);if(!onlySaved){const url=new URL(window.location.href);url.search=params.toString();window.history.replaceState(null,'',url);}}catch(e){setError((e as Error).message);setProperties([]);}finally{setLoading(false);}}
- useEffect(()=>{const params=new URLSearchParams(window.location.search);const f={...empty};for(const k of Object.keys(f) as (keyof typeof empty)[])if(params.has(k))f[k]=params.get(k)||empty[k];setFilters(f);try{const list=JSON.parse(localStorage.getItem(favouriteKey)||'[]');if(Array.isArray(list))setSaved(list.filter((x:unknown)=>typeof x==='string').slice(0,20));}catch{}load(f);},[]);
- function toggle(id:string){try{const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];if(next.length>20){setNotice('Your shortlist can contain up to 20 homes.');return;}localStorage.setItem(favouriteKey,JSON.stringify(next));setSaved(next);setNotice(next.includes(id)?'Saved on this browser.':'Removed from shortlist.');if(savedOnly)load(filters,1,true,next);}catch{setNotice('Browser storage is unavailable. Your shortlist could not be saved.');}}
- const field='tk-field mt-2 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15';
- return <main className="tk-page min-h-[60vh] bg-gray-50 text-gray-900 pb-20"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><p className="text-xs font-semibold  text-emerald-700">Connect directly with owners</p><h1 className="tk-title mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Available homes</h1><p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-600 sm:text-base">Find a home by neighbourhood, budget and bedrooms. Confirm availability with the owner before making arrangements.</p><form onSubmit={e=>{e.preventDefault();load(filters,1);}} className="mt-6 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5"><label className="block text-sm font-medium text-gray-700">Location<input className={field} value={filters.location} maxLength={100} onChange={e=>setFilters({...filters,location:e.target.value})} placeholder="Kicukiro"/></label><label className="block text-sm font-medium text-gray-700">Maximum rent (RWF)<input type="number" min="0" max="100000000" className={field} value={filters.maxPrice} onChange={e=>setFilters({...filters,maxPrice:e.target.value})}/></label><label className="block text-sm font-medium text-gray-700">Bedrooms<select className={field} value={filters.bedrooms} onChange={e=>setFilters({...filters,bedrooms:e.target.value})}><option value="">Any</option>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n===0?'Studio / no separate bedroom':n}</option>)}</select></label><label className="block text-sm font-medium text-gray-700">Property type<select className={field} value={filters.propertyType} onChange={e=>setFilters({...filters,propertyType:e.target.value})}>{['all','apartment','house','studio','room'].map(t=><option key={t} value={t}>{t==='all'?'Any type':t}</option>)}</select></label><label className="block text-sm font-medium text-gray-700">Sort by<select className={field} value={filters.sort} onChange={e=>setFilters({...filters,sort:e.target.value})}><option value="newest">Newest</option><option value="price_asc">Lowest rent</option><option value="price_desc">Highest rent</option></select></label><div className="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-3 sm:col-span-2 lg:col-span-5"><button disabled={loading} className="tk-button rounded-lg bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:opacity-50">Search homes</button><button type="button" onClick={()=>{setFilters(empty);setSavedOnly(false);load(empty,1,false);}} className="rounded-lg border border-gray-300 px-4 py-3 text-sm font-medium transition hover:bg-gray-50">Reset</button><label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={savedOnly} onChange={e=>{setSavedOnly(e.target.checked);load(filters,1,e.target.checked);}}/>My shortlist ({saved.length})</label><button type="button" onClick={async()=>{try{if(savedOnly){setNotice('Switch off shortlist to share a public search.');return;}await navigator.clipboard.writeText(window.location.href);setNotice('Search link copied.');}catch{setNotice('Copy the search URL from your address bar.');}}} className="rounded-lg px-2 py-2 text-sm font-medium text-emerald-800 underline underline-offset-4">Copy search link</button></div></form><p className="mt-2 text-xs text-gray-500">Shortlists are stored only on this browser and include up to 20 homes.</p>{notice&&<p role="status" aria-live="polite" className="mt-3 text-sm text-emerald-800">{notice}</p>}{error&&<div role="alert" className="tk-surface my-6 rounded-xl border bg-white p-6"><p>{error}</p><button onClick={()=>load(filters,page)} className="mt-3 text-emerald-800 underline">Try again</button></div>}{loading?<p role="status" className="py-10">Loading homes…</p>:!error&&<><p className="mb-4 mt-6 text-sm text-gray-600">{total} matching {total===1?'home':'homes'}{savedOnly?' in your shortlist':''}</p>{!properties.length&&<div className="tk-surface rounded-2xl border bg-white p-8"><h2 className="tk-section-title text-xl font-semibold">No matching homes</h2><p className="mt-3 text-gray-600">Try a different location or budget. Saved homes that are no longer available are excluded.</p></div>}<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{properties.map(p=><article key={p.id} className="tk-surface overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"><div className="relative"><Link href={`/properties/${p.id}`}>{p.images?.[0]?<img src={p.images[0]} alt={p.title} loading="lazy" className="h-48 w-full object-cover"/>:<div className="flex h-48 items-center justify-center bg-gray-100 text-sm text-gray-500">Photo not provided</div>}</Link><button aria-label={saved.includes(p.id)?`Remove ${p.title} from shortlist`:`Save ${p.title}`} aria-pressed={saved.includes(p.id)} onClick={()=>toggle(p.id)} className="absolute right-2.5 top-2.5 rounded-full bg-white px-3 py-2 text-sm shadow">{saved.includes(p.id)?'♥ Saved':'♡ Save'}</button></div><div className="p-4"><Link href={`/properties/${p.id}`} className="text-lg font-semibold hover:underline">{p.title}</Link><p className="mt-2 text-sm text-gray-600">{p.location||p.address} · {p.bedrooms??'—'} bedrooms · {p.bathrooms??'—'} bathrooms</p><div className="mt-3"><PropertyBadges listing_type={p.listing_type} verification_status={p.verification_status} listing_expires_at={p.listing_expires_at} featured_until={p.featured_until} priority_until={p.priority_until}/></div><p className="mt-3 font-bold">RWF {Number(p.price).toLocaleString()}/month</p><Link className="mt-3 inline-block text-sm font-medium text-emerald-800 underline underline-offset-4" href={`/properties/${p.id}`}>View home and contact options</Link></div></article>)}</div>{total>12&&<div className="mt-8 flex items-center justify-center gap-6"><button disabled={page<=1} onClick={()=>load(filters,page-1)} className="rounded-xl border px-6 py-3 disabled:opacity-40">Previous</button><span>Page {page}</span><button disabled={!hasMore} onClick={()=>load(filters,page+1)} className="rounded-xl border px-6 py-3 disabled:opacity-40">Next</button></div>}</>}</div></main>;
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import PropertyCard, { PropertyCardSkeleton, PropertyGrid, type ListingSummary } from '@/components/PropertyCard'
+
+const PER_PAGE = 12
+const empty = { location: '', maxPrice: '', bedrooms: '', propertyType: 'all', sort: 'newest' }
+type Filters = typeof empty
+
+const field = 'tk-field mt-1 w-full border bg-white text-gray-900'
+
+export default function PropertiesPage() {
+  const [filters, setFilters] = useState<Filters>(empty)
+  const [homes, setHomes] = useState<ListingSummary[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [hasMore, setHasMore] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const results = useRef<HTMLDivElement>(null)
+
+  async function load(f: Filters, p = 1) {
+    setLoading(true)
+    setError('')
+    try {
+      const params = new URLSearchParams()
+      for (const [k, v] of Object.entries(f)) if (v && v !== empty[k as keyof Filters]) params.set(k, v)
+      // Keep the address bar shareable: it always describes the current search.
+      const url = new URL(window.location.href)
+      url.search = params.toString()
+      window.history.replaceState(null, '', url)
+
+      params.set('page', String(p))
+      params.set('perPage', String(PER_PAGE))
+      const res = await fetch(`/api/properties?${params}`, { cache: 'no-store' })
+      const json = await res.json()
+      if (!res.ok || !json.success) throw new Error(json.error || 'Unable to load homes.')
+      setHomes(json.data)
+      setTotal(json.pagination.total)
+      setHasMore(json.pagination.hasMore)
+      setPage(p)
+    } catch (e) {
+      setError((e as Error).message)
+      setHomes([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const initial = { ...empty }
+    for (const k of Object.keys(initial) as (keyof Filters)[]) if (params.get(k)) initial[k] = params.get(k)!
+    setFilters(initial)
+    load(initial)
+  }, [])
+
+  // Dropdowns apply immediately; text fields wait for Enter or the Search button.
+  const pick = (patch: Partial<Filters>) => {
+    const next = { ...filters, ...patch }
+    setFilters(next)
+    load(next)
+  }
+  const goTo = (p: number) => {
+    load(filters, p)
+    results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const filtered = Object.entries(filters).some(([k, v]) => v !== empty[k as keyof Filters])
+
+  return (
+    <main className="tk-page bg-gray-50 text-gray-900">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h1 className="tk-title">Homes for rent in Kigali</h1>
+        <p className="mt-2 text-gray-600">Every listing is posted by its owner. Confirm availability with them before making arrangements.</p>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); load(filters) }}
+          role="search"
+          className="mt-6 grid gap-4 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] lg:items-end"
+        >
+          <label className="block text-sm font-medium text-gray-700">Neighbourhood
+            <input className={field} value={filters.location} maxLength={100} placeholder="Kicukiro" onChange={(e) => setFilters({ ...filters, location: e.target.value })} />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">Max rent (RWF)
+            <input className={field} type="number" inputMode="numeric" min="0" max="100000000" step="10000" placeholder="Any" value={filters.maxPrice} onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })} />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">Bedrooms
+            <select className={field} value={filters.bedrooms} onChange={(e) => pick({ bedrooms: e.target.value })}>
+              <option value="">Any</option>
+              {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 0 ? 'Studio' : n}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-gray-700">Type
+            <select className={`${field} capitalize`} value={filters.propertyType} onChange={(e) => pick({ propertyType: e.target.value })}>
+              {['all', 'apartment', 'house', 'studio', 'room'].map((t) => <option key={t} value={t}>{t === 'all' ? 'Any' : t}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-gray-700">Sort by
+            <select className={field} value={filters.sort} onChange={(e) => pick({ sort: e.target.value })}>
+              <option value="newest">Newest</option>
+              <option value="price_asc">Lowest rent</option>
+              <option value="price_desc">Highest rent</option>
+            </select>
+          </label>
+          <button disabled={loading} className="tk-button bg-emerald-800 px-6 text-white hover:bg-emerald-900 disabled:opacity-50">Search</button>
+        </form>
+
+        <div ref={results} className="mt-8 flex min-h-6 scroll-mt-24 flex-wrap items-center justify-between gap-4 text-sm text-gray-600">
+          <p role="status" aria-live="polite">{loading ? 'Searching' : error ? '' : `${total} ${total === 1 ? 'home' : 'homes'} available`}</p>
+          <p className="flex gap-6">
+            {filtered && <button type="button" onClick={() => { setFilters(empty); load(empty) }} className="font-semibold text-emerald-800 hover:underline">Clear filters</button>}
+            <button
+              type="button"
+              onClick={async () => {
+                try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ }
+              }}
+              className="font-semibold text-emerald-800 hover:underline"
+            >
+              {copied ? 'Link copied' : 'Copy search link'}
+            </button>
+          </p>
+        </div>
+
+        <div className="mt-4">
+          {error ? (
+            <div role="alert" className="rounded-2xl bg-white p-8 text-center">
+              <p className="text-gray-700">{error}</p>
+              <button type="button" onClick={() => load(filters, page)} className="tk-button mt-4 bg-emerald-800 text-white hover:bg-emerald-900">Try again</button>
+            </div>
+          ) : loading ? (
+            <PropertyGrid>{Array.from({ length: 6 }, (_, i) => <PropertyCardSkeleton key={i} />)}</PropertyGrid>
+          ) : !homes.length ? (
+            <div className="rounded-2xl bg-white px-6 py-12 text-center">
+              <h2 className="tk-section-title">No homes match this search</h2>
+              <p className="mt-2 text-gray-600">Try a nearby neighbourhood, a higher budget or fewer bedrooms.</p>
+              <button type="button" onClick={() => { setFilters(empty); load(empty) }} className="tk-button mt-6 bg-emerald-800 text-white hover:bg-emerald-900">Show all homes</button>
+            </div>
+          ) : (
+            <PropertyGrid>{homes.map((p, i) => <PropertyCard key={p.id} property={p} priority={i < 3} />)}</PropertyGrid>
+          )}
+        </div>
+
+        {!error && !loading && total > PER_PAGE && (
+          <nav aria-label="Pages" className="mt-12 flex items-center justify-center gap-6 text-sm">
+            <button disabled={page <= 1} onClick={() => goTo(page - 1)} className="tk-button border border-gray-200 bg-white px-6 hover:bg-gray-50 disabled:opacity-40">Previous</button>
+            <span className="tabular-nums text-gray-600">Page {page} of {Math.ceil(total / PER_PAGE)}</span>
+            <button disabled={!hasMore} onClick={() => goTo(page + 1)} className="tk-button border border-gray-200 bg-white px-6 hover:bg-gray-50 disabled:opacity-40">Next</button>
+          </nav>
+        )}
+      </div>
+    </main>
+  )
 }

@@ -57,12 +57,9 @@ export default function AdminVerificationsPage() {
     try {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
-        console.log('No session found, redirecting to auth')
         router.push('/auth')
         return
       }
-
-      console.log('Checking admin access for user:', session.user.id, session.user.email)
 
       // Check if user is admin
       const { data: userData, error: userError } = await supabase
@@ -70,8 +67,6 @@ export default function AdminVerificationsPage() {
         .select('role')
         .eq('id', session.user.id)
         .single()
-
-      console.log('User data query result:', { userData, userError })
 
       if (userError) {
         console.error('Error fetching user role:', userError)
@@ -87,16 +82,12 @@ export default function AdminVerificationsPage() {
         return
       }
 
-      console.log('User role:', userData.role)
-
       if (userData?.role !== 'admin') {
         console.error('User is not admin. Role:', userData?.role)
         setError(`Admin access required. Your role: ${userData?.role || 'none'}`)
         setLoading(false)
         return
       }
-
-      console.log('Admin access granted')
       setIsAdmin(true)
     } catch (err) {
       console.error('Admin check error:', err)
@@ -111,21 +102,15 @@ export default function AdminVerificationsPage() {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) return
 
-      console.log(`Fetching ${statusFilter} verifications...`)
-
       const response = await fetch(`/api/admin/verifications?status=${statusFilter}`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`
         }
       })
 
-      console.log('API response status:', response.status)
-
       const json = await response.json()
-      console.log('API response data:', json)
 
       if (json.success) {
-        console.log(`Found ${json.data?.length || 0} verifications`)
         setVerifications(json.data || [])
       } else {
         console.error('API error:', json.error)
@@ -357,7 +342,7 @@ export default function AdminVerificationsPage() {
                         <>
                           <button
                             onClick={() => setSelectedVerification(verification)}
-                            className="flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+                            className="flex items-center px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 transition-colors"
                           >
                             <CheckCircle className="h-4 w-4 mr-2" />
                             Approve
@@ -367,7 +352,7 @@ export default function AdminVerificationsPage() {
                               setSelectedVerification(verification)
                               setTimeout(() => handleReview(verification.id, 'reject'), 100)
                             }}
-                            className="flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+                            className="flex items-center px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 transition-colors"
                           >
                             <XCircle className="h-4 w-4 mr-2" />
                             Reject
@@ -385,7 +370,7 @@ export default function AdminVerificationsPage() {
 
       {/* Review Modal */}
       {selectedVerification && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="tk-surface bg-white rounded-lg max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               Approve Verification
@@ -423,7 +408,7 @@ export default function AdminVerificationsPage() {
               <button
                 onClick={() => handleReview(selectedVerification.id, 'approve')}
                 disabled={reviewLoading}
-                className="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center"
+                className="flex-1 px-4 py-2 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 transition-colors disabled:opacity-50 flex items-center justify-center"
               >
                 {reviewLoading ? (
                   <CircleNotch className="animate-spin h-5 w-5" />

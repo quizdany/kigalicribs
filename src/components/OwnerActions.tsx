@@ -131,7 +131,7 @@ export default function OwnerActions({
           <button
             onClick={handleRefresh}
             disabled={!canRefresh || loading}
-            className="tk-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+            className="tk-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -160,7 +160,7 @@ export default function OwnerActions({
           <button
             onClick={handleExtend}
             disabled={!canExtend || loading}
-            className="tk-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+            className="tk-button w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-800 text-white rounded-lg hover:bg-emerald-900 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>

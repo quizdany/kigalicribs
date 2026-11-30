@@ -29,12 +29,6 @@ export async function GET(
       return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 })
     }
     
-    console.log('Property API returning:', {
-      id: data.id,
-      listing_type: data.listing_type,
-      verification_status: data.verification_status,
-      verified_at: data.verified_at
-    })
     
     const viewer=await requestUser(request);
     const visible=viewer?.id===data.owner_id?data:redactProperty(data);

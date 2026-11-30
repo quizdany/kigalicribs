@@ -120,7 +120,6 @@ export async function POST(req: Request) {
       }
     }
 
-    console.log('Expiry cron completed:', results)
 
     return NextResponse.json({
       success: true,

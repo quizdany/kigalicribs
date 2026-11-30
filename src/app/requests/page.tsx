@@ -1,15 +1,98 @@
-'use client';
-import {useEffect,useState} from 'react';
-import Link from 'next/link';
-import {supabase} from '@/lib/supabase';
-type SavedRequest={id:string;kind:string;property_id:string|null;message:string;status:string;created_at:string;reply?:string;replied_at?:string};
-const labels:Record<string,string>={viewing:'Viewing request',listing_report:'Listing report',support:'Support request',content_draft:'Property post draft'};
-const statusText:Record<string,string>={pending:'Waiting for a response',reviewed:'Owner replied; agree a time directly',confirmed:'Viewing confirmed by the owner',declined:'Request declined by the owner',closed:'Closed',cancelled:'Cancelled by you'};
-export default function Requests(){
- const [requests,setRequests]=useState<SavedRequest[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(''),[loaded,setLoaded]=useState(false);
- async function headers(){const {data}=await supabase.auth.getSession();if(!data.session)throw Error('Please sign in to see your requests.');return {Authorization:`Bearer ${data.session.access_token}`,'Content-Type':'application/json'};}
- async function load(){setLoading(true);setError('');try{const r=await fetch('/api/agents/requests',{headers:await headers(),cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error);setRequests(d.requests);setLoaded(true);}catch(e){setRequests([]);setLoaded(false);setError((e as Error).message);}finally{setLoading(false);}}
- useEffect(()=>{load();const {data}=supabase.auth.onAuthStateChange(()=>{setRequests([]);setLoaded(false);setTimeout(()=>load(),0);});return ()=>data.subscription.unsubscribe();},[]);
- async function cancel(id:string){if(!window.confirm('Cancel this pending request?'))return;setBusy(id);setError('');try{const r=await fetch('/api/agents/requests',{method:'PATCH',headers:await headers(),body:JSON.stringify({id})});const d=await r.json();if(!r.ok)throw Error(d.error);await load();}catch(e){setError((e as Error).message);}finally{setBusy('');}}
- return <main className="tk-page min-h-[60vh] bg-gray-50 px-6 py-8 pb-24 text-gray-900"><div className="mx-auto max-w-4xl"><p className="mt-8 text-xs font-semibold  text-emerald-700">Your activity</p><h1 className="tk-title mt-3 text-4xl font-bold">My requests</h1><p className="mt-4 max-w-2xl text-gray-600">Track viewing requests, listing reports, support issues and property post drafts. A viewing is confirmed only when the owner marks it confirmed and includes the agreed date and time.</p><div className="my-6 flex gap-4"><button disabled={loading} onClick={load} className="tk-button rounded-xl bg-emerald-800 px-6 py-3 font-semibold text-white disabled:opacity-50">{loading?'Loading…':'Refresh requests'}</button><Link className="tk-button rounded-xl border px-6 py-3" href="/assistant#request">New request</Link></div><p role="status" aria-live="polite" className="my-4 text-rose-700">{error}</p>{loaded&&!requests.length&&<section className="tk-surface rounded-2xl border bg-white p-8"><h2 className="tk-section-title text-xl font-semibold">No requests yet</h2><p className="mt-3 text-gray-600">Find a property and request a viewing, or submit a support question.</p></section>}<div className="space-y-4">{requests.map(r=><article key={r.id} className="tk-surface rounded-2xl border bg-white p-6"><div className="flex flex-wrap justify-between gap-3"><h2 className="tk-section-title text-lg font-semibold">{labels[r.kind]||r.kind}</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-sm text-emerald-900">{statusText[r.status]||r.status}</span></div><time className="mt-2 block text-sm text-gray-500">{new Date(r.created_at).toLocaleString()}</time><p className="mt-4 whitespace-pre-wrap break-words">{r.message}</p><div className="mt-4 rounded-xl bg-emerald-50 p-4"><h3 className="font-semibold">Owner or team response</h3><p className="mt-2 whitespace-pre-wrap">{r.reply||'No response yet.'}</p>{r.replied_at&&<time className="mt-2 block text-xs text-gray-500">{new Date(r.replied_at).toLocaleString()}</time>}</div><p className="mt-4 break-all text-xs text-gray-500">Reference: {r.id}</p><div className="mt-4 flex gap-6">{r.property_id&&<Link className="text-emerald-800 underline" href={`/properties/${encodeURIComponent(r.property_id)}`}>View property</Link>}{r.status==='pending'&&<button disabled={busy===r.id} onClick={()=>cancel(r.id)} className="text-gray-700 underline disabled:opacity-50">{busy===r.id?'Cancelling…':'Cancel request'}</button>}</div></article>)}</div><p className="mt-8 text-sm text-gray-500">Showing your 100 most recent requests. Refresh to check for updates; email and phone notifications are not connected.</p></div></main>;
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { supabase } from '@/lib/supabase'
+import PageShell, { EmptyState, ListSkeleton, Notice, SignInPrompt, StatusPill, authHeaders, formatDateTime } from '@/components/PageShell'
+
+type SavedRequest = { id: string; kind: string; property_id: string | null; message: string; status: string; created_at: string; reply?: string; replied_at?: string }
+
+const labels: Record<string, string> = { viewing: 'Viewing request', listing_report: 'Listing report', support: 'Support request', content_draft: 'Draft' }
+const statusText: Record<string, string> = { pending: 'Waiting for a reply', reviewed: 'Replied', confirmed: 'Viewing confirmed', declined: 'Declined', closed: 'Closed', cancelled: 'Cancelled' }
+
+export default function RequestsPage() {
+  const [requests, setRequests] = useState<SavedRequest[] | null>(null)
+  const [signedOut, setSignedOut] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+
+  async function load() {
+    setError('')
+    const headers = await authHeaders()
+    setSignedOut(!headers)
+    if (!headers) return setRequests([])
+    try {
+      const res = await fetch('/api/agents/requests', { headers, cache: 'no-store' })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error)
+      setRequests(json.requests)
+    } catch (e) {
+      setRequests([])
+      setError((e as Error).message)
+    }
+  }
+
+  useEffect(() => {
+    load()
+    const { data } = supabase.auth.onAuthStateChange(() => { setTimeout(load, 0) })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  async function cancel(id: string) {
+    const headers = await authHeaders()
+    if (!headers) return
+    setBusy(id)
+    try {
+      const res = await fetch('/api/agents/requests', { method: 'PATCH', headers, body: JSON.stringify({ id }) })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error)
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <PageShell narrow title="My requests" intro="Viewing requests, reports and support messages you have sent, with the replies.">
+      <Notice kind="error">{error}</Notice>
+      {!requests ? (
+        <ListSkeleton />
+      ) : signedOut ? (
+        <SignInPrompt message="Your requests are tied to your account." />
+      ) : !requests.length && !error ? (
+        <EmptyState title="No requests yet" body="Open a home and send the owner a viewing request. It will show up here with their reply." action={{ href: '/properties', label: 'Browse homes' }} />
+      ) : (
+        <div className="grid gap-4">
+          {requests.map((r) => (
+            <article key={r.id} className="rounded-2xl bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="tk-section-title">{labels[r.kind] || r.kind}</h2>
+                <StatusPill status={r.status} label={statusText[r.status]} />
+              </div>
+              <time className="mt-1 block text-sm text-gray-500">{formatDateTime(r.created_at)}</time>
+              <p className="mt-4 whitespace-pre-wrap break-words text-gray-700">{r.message}</p>
+              {r.reply && (
+                <div className="mt-4 rounded-xl bg-emerald-50 p-4">
+                  <h3 className="text-sm font-semibold text-emerald-900">Reply</h3>
+                  <p className="mt-1 whitespace-pre-wrap text-gray-800">{r.reply}</p>
+                  {r.replied_at && <time className="mt-2 block text-xs text-gray-500">{formatDateTime(r.replied_at)}</time>}
+                </div>
+              )}
+              <div className="mt-4 flex gap-6 text-sm font-semibold">
+                {r.property_id && <Link className="text-emerald-800 hover:underline" href={`/properties/${r.property_id}`}>View home</Link>}
+                {r.status === 'pending' && (
+                  <button type="button" disabled={busy === r.id} onClick={() => cancel(r.id)} className="text-gray-600 hover:underline disabled:opacity-50">
+                    {busy === r.id ? 'Cancelling' : 'Cancel request'}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <p className="mt-8 text-sm text-gray-600">Need something else? <Link href="/support" className="font-semibold text-emerald-800 underline underline-offset-4">Contact support</Link>.</p>
+    </PageShell>
+  )
 }

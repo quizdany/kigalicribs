@@ -3,12 +3,10 @@ import { createClient } from '@supabase/supabase-js'
 import { initiatePayment, getPricing, PaymentPurpose, PaymentProvider } from '@/lib/payments'
 
 export async function POST(req: NextRequest) {
-  console.log('Payment API called')
   
   try {
     const authHeader = req.headers.get('authorization')
     if (!authHeader?.startsWith('Bearer ')) {
-      console.log('Authorization header missing or invalid')
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -30,20 +28,16 @@ export async function POST(req: NextRequest) {
     // Verify the user
     const { data: { user }, error: authError } = await supabase.auth.getUser(token)
     if (authError || !user) {
-      console.log('User authentication failed:', authError?.message)
       return NextResponse.json({ success: false, error: 'Invalid token' }, { status: 401 })
     }
 
-    console.log('User authenticated:', user.id)
 
     const body = await req.json()
     const { phoneNumber, purpose, provider, propertyId } = body
 
-    console.log('Payment request data:', { phoneNumber, purpose, provider, propertyId })
 
     // Validate input
     if (!phoneNumber || !purpose || !provider) {
-      console.log('Missing required fields')
       return NextResponse.json(
         { success: false, error: 'Missing required fields: phoneNumber, purpose, provider' },
         { status: 400 }
@@ -74,14 +68,12 @@ export async function POST(req: NextRequest) {
     // Get pricing
     const amount = getPricing(purpose as PaymentPurpose)
     if (!amount) {
-      console.log('Invalid pricing configuration for purpose:', purpose)
       return NextResponse.json(
         { success: false, error: 'Invalid pricing configuration' },
         { status: 500 }
       )
     }
 
-    console.log('Initiating payment with amount:', amount)
 
     // Initiate payment with provider
     const paymentResponse = await initiatePayment({
@@ -91,10 +83,8 @@ export async function POST(req: NextRequest) {
       provider: provider as PaymentProvider
     })
 
-    console.log('Payment provider response:', paymentResponse)
 
     if (!paymentResponse.success) {
-      console.log('Payment initiation failed:', paymentResponse.error)
       return NextResponse.json(
         { success: false, error: paymentResponse.error || 'Payment initiation failed' },
         { status: 400 }
@@ -104,7 +94,6 @@ export async function POST(req: NextRequest) {
     // Save payment record to database
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes expiry
 
-    console.log('Saving payment to database...')
 
     const { data: payment, error: dbError } = await supabase
       .from('payments')
@@ -136,7 +125,6 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    console.log('Payment saved successfully:', payment)
 
     return NextResponse.json({
       success: true,
