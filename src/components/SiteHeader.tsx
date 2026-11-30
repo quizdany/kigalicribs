@@ -20,6 +20,7 @@ const memberLinks = [
 const adminLinks = [
   { href: '/admin/verifications', label: 'Verify properties' },
   { href: '/admin/agents', label: 'Operations' },
+  { href: '/admin/marketing', label: 'Marketing' },
 ]
 
 export function Wordmark({ className = '' }: { className?: string }) {
